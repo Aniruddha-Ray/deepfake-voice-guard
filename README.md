@@ -35,24 +35,17 @@ Verdict JSON  ->  optional: SHAP explanation (/explain), scam intent from the tr
 
 More sets and limits: [MODEL_CARD.md](MODEL_CARD.md). Raw numbers: `results/` (served model), `results/history/` (other runs).
 
-### Two models: run 7 (default) and run 8 (optional)
-Run 8 is run 7's recipe with more room echo and louder babble in training. It **failed the rule set before its training**: it met 0 of its 5 improvement targets, though it stayed inside every no-regression limit. We adopted it anyway, as an option, because it responds well on noisy calls and gives a gain a bank does feel: **fewer genuine customers sent for an extra check**.
+### Why run 7 and not run 8
+Run 8 was the strongest challenger: run 7's recipe with more room echo and louder babble in training. It bothers fewer genuine customers, but it lets more fakes through. Both were compared on the same calls, each with its verify level set to flag 10% of genuine phone callers:
 
-The gain has a price, so run 7 stays the default. Both models at their own serving levels, on the same calls:
-
-| Per 1,000 | Genuine callers asked to verify: run 7 / run 8 | Fakes missed: run 7 / run 8 |
+| Per 1,000 | Fakes missed: run 7 / run 8 | Genuine callers asked to verify: run 7 / run 8 |
 |---|---|---|
-| Real phone channels (ASVspoof 2021) | 100 / 100 | **83** / 89 |
-| Simulated calls v1 | 139 / **118** | 9 / 11 |
-| Simulated calls + babble noise | 374 / **324** | **8** / 12 |
-| Simulated calls v2 | 438 / **413** | **6** / 8 |
+| Real phone channels (ASVspoof 2021) | **83** / 89 | 100 / 100 |
+| Simulated calls v1 | **9** / 11 | 139 / **118** |
+| Simulated calls + babble noise | **8** / 12 | 374 / **324** |
+| Simulated calls v2 | **6** / 8 | 438 / **413** |
 
-- **Use run 7** when a missed fake is the main cost (the banking default).
-- **Use run 8** when lines are noisy and too many genuine customers are being checked, and 1 to 6 more missed fakes per 1,000 is acceptable. It also sends fewer fakes straight to *escalate*.
-- **The gain is not proven beyond training luck.** Run 7 retrained with another random seed also asked about 45 fewer callers per 1,000 on babble. Run 8 was trained once; a second seed would settle it.
-- Running both and combining their scores was measured too. It behaves like run 8 (88 fakes missed on phone channels) at twice the compute, so it is not offered.
-
-Run 8 has its own levels (verify 0.0191, escalate 0.9832), stored in its bundle; never use run 7's levels with it. To serve it, point at its folder: `AUDIODF_ARTIFACTS=artifacts_run8_served` for the CLI and API, or `AUDIODF_MODEL_DIR=../artifacts_run8_served` for Docker Compose. Evidence: `results/run8_vs_run7_operating_point.json`; the rule: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+**Run 8 was rejected.** For a bank, a missed fake can empty an account, while an unnecessary check costs a genuine caller a short delay. So the model that misses fewer fakes is served, and the extra checks are the accepted price. Run 8 also met 0 of the 5 improvement targets fixed before its training. Combining the two models did not help: 88 fakes missed on phone channels, at twice the compute. Details: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), `results/run8_vs_run7_operating_point.json`.
 
 ## Around the detector
 - **Explanation agent** (`audiodf/explain/`): KernelSHAP over 2 s x 4-band regions, a faithfulness check, plain-language reasons from a template or an optional cloud LLM (Groq, Gemini or OpenRouter; the numbers in the text are checked against the facts). It shows where the score came from, not proof that a voice is fake.
@@ -141,7 +134,7 @@ results/                   served model's evidence; history/ = the other runs' r
 ```
 
 ## Model weights
-`artifacts/` is not in git. `artifacts.dvc` is the DVC pointer; a DVC remote has not been set up yet, so for now the weights live on the author's machine only. The optional run 8 bundle (`artifacts_run8_served/`) has no pointer in this repository and is also only on that machine. Treat a missing `artifacts/` as "model not available" and retrain with the recipe above.
+`artifacts/` is not in git. `artifacts.dvc` is the DVC pointer; a DVC remote has not been set up yet, so for now the weights live on the author's machine only. Treat a missing `artifacts/` as "model not available" and retrain with the recipe above.
 
 ## Known limitations
 1. **No validation on live bank calls.** The thresholds come from ASVspoof 2021 phone channels and simulated calls; collect labelled production audio before relying on them. Packet loss, voice-activity gaps and echo in production will differ.

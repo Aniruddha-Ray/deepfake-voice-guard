@@ -34,7 +34,7 @@ Seed-to-seed spread of the EER: 0.00 to 0.15 points on clean sets, 0.36 to 0.56 
 
 **Verification load:** the same level asks 100 of 1,000 genuine callers to verify on phone lines, but 139 on simulated calls v1, 374 with babble noise and 438 on v2.
 
-**Optional second model (run 8):** asks 22 to 50 fewer genuine callers per 1,000 to verify on simulated calls, and misses 1 to 6 more fakes per 1,000. It failed its pre-set rule and was adopted as an option by override; run 7 stays the default. Details: `docs/EXPERIMENTS.md`.
+**Rejected alternative (run 8):** asks 22 to 50 fewer genuine callers per 1,000 to verify on simulated calls, but misses 1 to 6 more fakes per 1,000. Missed fakes outrank verification load for a bank, so run 7 is served. Details: `docs/EXPERIMENTS.md`.
 
 ## Intended use
 Second opinion in a bank's call-security flow, giving the agent or fraud team a reason to add a check. Demonstration and pilot use.

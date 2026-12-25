@@ -15,7 +15,7 @@ EER at 10 s of speech on the ASVspoof 5 eval subset (30k clips). Runs 1-3 are fu
 | 5 | EnCodec copies added (18%) | 5.51% | adopted by its rule, then replaced by run 4 after the call tests |
 | 6 | noise, room echo, bursty packet loss, G.711; EnCodec 7% | 4.46% | not adopted: about 1 point worse on clean phone audio |
 | **7** | **run 6 without EnCodec** | **5.74%** | **served, by an explicit override of its rule (below)** |
-| 8 | more echo, measured rooms, babble down to 0 dB | 5.73% | failed its rule (0 of 5 targets); later adopted as an option, not the default |
+| 8 | more echo, measured rooms, babble down to 0 dB | 5.73% | rejected: 0 of 5 targets met, and it misses more fakes than run 7 |
 | 9 | Whisper-small encoder fused with run 7 (65 / 35) | 5.72% | not adopted: worse on real phone lines |
 
 ## The comparison that decided
@@ -55,11 +55,11 @@ Run 7 misses the fewest fakes on every call set and is 3 per 1,000 behind run 4 
 | 8 | no regression, and 4 of 5 echo / babble targets | no regression, 0 of 5 targets |
 | 9 | ASVspoof 2021 <= 8.64%, fakes caught >= 93.0%, GPU cost <= 1.7x | all three missed (9.83%, 90.3%, 1.79x) |
 
-**Runs 7 and 8 are the exceptions to "apply the rule as written"** (run 8: next section). Run 7 missed two clean-phone limits narrowly and was adopted anyway, as a recorded decision, for its gain on noisy, echoey and lossy calls. The "fakes missed" measure was chosen afterwards, on 2026-10-08, and supports that choice; it did not exist when run 7 was judged.
+**Run 7 is the exception to "apply the rule as written".** It missed two clean-phone limits narrowly and was adopted anyway, as a recorded decision, for its gain on noisy, echoey and lossy calls. The "fakes missed" measure was chosen afterwards, on 2026-10-08, and supports that choice; it did not exist when run 7 was judged.
 
-## Run 8 as an option (decided 2026-12-25)
+## Why run 8 was rejected
 
-Run 8 failed its rule, and that verdict stands. It was adopted afterwards, by a recorded override, as a second model that can be served instead of run 7. The reason is verification load: at a verify level that flags the same 10% of genuine phone callers, run 8 asks fewer genuine callers to verify on simulated calls. It also misses more fakes, which is why run 7 stays the default.
+Run 8 failed its rule, and the banking measure agrees with that verdict. At a verify level that flags the same 10% of genuine phone callers, it asks fewer genuine callers to verify on simulated calls, but it misses more fakes on every set. A missed fake costs a bank far more than an extra check, so run 7 stays the served model.
 
 | Run 8 minus run 7, per 1,000 [95% interval] | Genuine callers asked to verify | Fakes missed |
 |---|---|---|
@@ -69,8 +69,8 @@ Run 8 failed its rule, and that verdict stands. It was adopted afterwards, by a 
 | Calls v2 | -25.0 [-33.4, -16.9] | +1.9 [+0.3, +3.8] |
 
 - **Read with care:** the intervals cover clip sampling with the levels held fixed. They do not cover seed-to-seed change, and run 8 was trained with one seed. Run 7's own second seed asked 45 fewer per 1,000 to verify on babble and 26 fewer on v2, so much of this gain may be run-to-run variation.
-- **Levels:** verify 0.0191 flags 10% of genuine ASVspoof 2021 callers. Escalate 0.9832 flags the same 1.92% of them as run 7 does at 0.90. At those levels run 8 escalates fewer fakes (674 against 719 per 1,000 on phone lines, 292 against 413 on babble).
-- **Both models together** (mean score, or either one flags, at the same 10% budget): 88-89 fakes missed per 1,000 on phone lines against run 7's 83, with run 8's lower verification load, at twice the compute. Not offered.
+- **Levels compared:** verify 0.0191 flags 10% of genuine ASVspoof 2021 callers. Escalate 0.9832 flags the same 1.92% of them as run 7 does at 0.90. At those levels run 8 escalates fewer fakes (674 against 719 per 1,000 on phone lines, 292 against 413 on babble).
+- **Both models together** (mean score, or either one flags, at the same 10% budget): 88-89 fakes missed per 1,000 on phone lines against run 7's 83, with run 8's lower verification load, at twice the compute. Also rejected.
 
 ## How much is noise
 

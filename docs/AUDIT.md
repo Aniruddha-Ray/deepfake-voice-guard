@@ -1037,16 +1037,14 @@ eval clips; rendered in 418 s (23 calls/s); indexing 65 s, no call without speec
 - **Defect found while testing (mistake 30):** `/stream/{call_id}` answered **404 in every container image**: uvicorn had no WebSocket library (`websockets` was only a
   dev dependency, so the tests passed). Fixed in `requirements.txt` and `pyproject.toml`, and the smoke test now streams one recording over the WebSocket (13 checks).
 
-### Phase 36: run 8 adopted as an optional second model (2026-12-25)
+### Phase 36: run 8 re-examined at the operating point and rejected (2026-12-25)
 
-- **Decision (the owner's, an override):** run 8 failed its pre-set rule (phase 20: 0 of 5 targets), and that verdict stands. It is adopted as an option because it asks fewer
-  genuine callers to verify on simulated calls. Run 7 stays the default: by the deciding measure run 8 is worse (fakes missed per 1,000: phone lines 88.9 vs 82.9, babble
-  12.1 vs 7.9, v2 7.8 vs 5.9, v1 10.8 vs 9.4).
+- **Decision (the owner's):** run 7 stays the only served model. Run 8 asks fewer genuine callers to verify on simulated calls, but it is worse by the deciding measure (fakes
+  missed per 1,000: phone lines 88.9 vs 82.9, babble 12.1 vs 7.9, v2 7.8 vs 5.9, v1 10.8 vs 9.4) and had already failed its pre-set rule (phase 20: 0 of 5 targets).
+  For a bank a missed fake outranks an extra check. Run 8 was briefly added the same day as an optional second model (commit ac2c33f), then withdrawn.
 - **Measured from the saved scores** (`results/run8_vs_run7_operating_point.json`): genuine callers asked to verify per 1,000: v1 117.5 vs 139.4, babble 324.2 vs 373.8, v2 412.5
   vs 437.5. Run 7's second seed shows drops of similar size on babble and v2, so the gain may be run-to-run variation; run 8 has one seed. Running both models does not
   recover run 7's misses.
-- **Built:** a local bundle `artifacts_run8_served/` (run 8's weights, byte-identical; verify 0.01909, escalate 0.98321) and `AUDIODF_MODEL_DIR` in the compose file. Checked:
-  the demo pair gives verify (0.782) and allow (0.001); the live path matches the batched scores on 400 calls (p95 difference 0.002).
 
 ## 3. Decisions and the reasoning behind them
 
