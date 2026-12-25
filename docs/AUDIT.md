@@ -1,4 +1,4 @@
-> This log was written during development. In this repository the code is at the root (what the log calls `src/audiodf` is `audiodf/`), `results/` keeps only the final model's evidence, and the working datasets, the earlier model bundles and the working plan `new_plan.md` (the pre-registered decision rules it cites) are not included. Model bundles named `artifacts_runN` are the author's local training outputs; only the final one (run 7, seed 0) is the served `artifacts/`. The log itself is unchanged apart from path names.
+> This log was written during development. In this repository the code is at the root (what the log calls `src/audiodf` is `audiodf/`), `results/` keeps the final model's evidence and `results/history/` the other runs' reports (a cited `results/X` that is missing is at `results/history/X`; training logs and most per-clip scores are not included), and the working datasets, the earlier model bundles and the working plan `new_plan.md` are not included; the decision rules it cites are summarised in [EXPERIMENTS.md](EXPERIMENTS.md). Model bundles named `artifacts_runN` are the author's local training outputs; only the final one (run 7, seed 0) is the served `artifacts/`. The log itself is unchanged apart from path names.
 
 # Audit log: Real-Time Deepfake Voice Detection
 
@@ -1036,6 +1036,17 @@ eval clips; rendered in 418 s (23 calls/s); indexing 65 s, no call without speec
   worker loop with a fake broker (all three endings, each keyed by its own call). Full suite: 206 passed, 1 skipped.
 - **Defect found while testing (mistake 30):** `/stream/{call_id}` answered **404 in every container image**: uvicorn had no WebSocket library (`websockets` was only a
   dev dependency, so the tests passed). Fixed in `requirements.txt` and `pyproject.toml`, and the smoke test now streams one recording over the WebSocket (13 checks).
+
+### Phase 36: run 8 adopted as an optional second model (2026-12-25)
+
+- **Decision (the owner's, an override):** run 8 failed its pre-set rule (phase 20: 0 of 5 targets), and that verdict stands. It is adopted as an option because it asks fewer
+  genuine callers to verify on simulated calls. Run 7 stays the default: by the deciding measure run 8 is worse (fakes missed per 1,000: phone lines 88.9 vs 82.9, babble
+  12.1 vs 7.9, v2 7.8 vs 5.9, v1 10.8 vs 9.4).
+- **Measured from the saved scores** (`results/run8_vs_run7_operating_point.json`): genuine callers asked to verify per 1,000: v1 117.5 vs 139.4, babble 324.2 vs 373.8, v2 412.5
+  vs 437.5. Run 7's second seed shows drops of similar size on babble and v2, so the gain may be run-to-run variation; run 8 has one seed. Running both models does not
+  recover run 7's misses.
+- **Built:** a local bundle `artifacts_run8_served/` (run 8's weights, byte-identical; verify 0.01909, escalate 0.98321) and `AUDIODF_MODEL_DIR` in the compose file. Checked:
+  the demo pair gives verify (0.782) and allow (0.001); the live path matches the batched scores on 400 calls (p95 difference 0.002).
 
 ## 3. Decisions and the reasoning behind them
 

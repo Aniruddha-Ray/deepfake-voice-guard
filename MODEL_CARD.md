@@ -30,7 +30,11 @@ Each set has its own verify level set to flag 10% of genuine ASVspoof 2021 calle
 | ASVspoof 5 eval | 5.74% | n/a |
 | ASVspoof 2019 LA eval | 5.33% | n/a |
 
-Seed-to-seed spread of the missed-fake rate: 0.00 to 0.15 on clean sets, 0.36 to 0.56 on noisy ones. EER is reported but never decides.
+Seed-to-seed spread of the EER: 0.00 to 0.15 points on clean sets, 0.36 to 0.56 on noisy ones. EER is reported but never decides.
+
+**Verification load:** the same level asks 100 of 1,000 genuine callers to verify on phone lines, but 139 on simulated calls v1, 374 with babble noise and 438 on v2.
+
+**Optional second model (run 8):** asks 22 to 50 fewer genuine callers per 1,000 to verify on simulated calls, and misses 1 to 6 more fakes per 1,000. It failed its pre-set rule and was adopted as an option by override; run 7 stays the default. Details: `docs/EXPERIMENTS.md`.
 
 ## Intended use
 Second opinion in a bank's call-security flow, giving the agent or fraud team a reason to add a check. Demonstration and pilot use.
@@ -52,4 +56,4 @@ Second opinion in a bank's call-security flow, giving the agent or fraud team a 
 ASVspoof 5 / 2019 / 2021, In-the-Wild, DEMAND, ESC-50 and two public scam-dialogue sets were used under their own terms. The datasets are not in this repository and were deleted from the working machine at the end of the project (re-download to reproduce). The model weights are not in git (DVC pointers only; remote not set up yet).
 
 ## More
-Full history, decisions and mistakes: `docs/AUDIT.md`. How to run a demo: `DEMO_GUIDE.md`. Code and commands: `README.md`.
+How this model was chosen over the other runs: `docs/EXPERIMENTS.md`. Full history, decisions and mistakes: `docs/AUDIT.md`. How to run a demo: `DEMO_GUIDE.md`. Code and commands: `README.md`.

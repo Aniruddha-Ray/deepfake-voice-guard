@@ -6,6 +6,7 @@ It listens to a call and, from 2 seconds of speech on, returns a score and one a
 
 - What the model is, its results and its limits: [MODEL_CARD.md](MODEL_CARD.md)
 - How to run a demo: [DEMO_GUIDE.md](DEMO_GUIDE.md)
+- How the model was chosen (runs 1-9, rules, outcomes): [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
 - Development log (phases, decisions, mistakes): [docs/AUDIT.md](docs/AUDIT.md)
 
 ## The model
@@ -26,7 +27,32 @@ risk engine: allow < 0.0060 <= verify < 0.90 <= escalate       (+ Prometheus met
 Verdict JSON  ->  optional: SHAP explanation (/explain), scam intent from the transcript (intent)
 ```
 
-Results (EER and fakes missed at the verify level, per test set) are in [MODEL_CARD.md](MODEL_CARD.md), with the raw numbers in `results/`.
+| Test set | EER at 10 s | Fakes missed per 1,000 at the verify level |
+|---|---|---|
+| ASVspoof 2021 LA eval (real phone channels) | 9.14% | 83 |
+| Simulated calls v1 / + babble noise / v2 | 3.06% / 7.00% / 10.78% | 9 / 8 / 6 |
+| In-the-Wild (real-world deepfakes, never trained on) | 4.47% | 16 |
+
+More sets and limits: [MODEL_CARD.md](MODEL_CARD.md). Raw numbers: `results/` (served model), `results/history/` (other runs).
+
+### Two models: run 7 (default) and run 8 (optional)
+Run 8 is run 7's recipe with more room echo and louder babble in training. It **failed the rule set before its training**: it met 0 of its 5 improvement targets, though it stayed inside every no-regression limit. We adopted it anyway, as an option, because it responds well on noisy calls and gives a gain a bank does feel: **fewer genuine customers sent for an extra check**.
+
+The gain has a price, so run 7 stays the default. Both models at their own serving levels, on the same calls:
+
+| Per 1,000 | Genuine callers asked to verify: run 7 / run 8 | Fakes missed: run 7 / run 8 |
+|---|---|---|
+| Real phone channels (ASVspoof 2021) | 100 / 100 | **83** / 89 |
+| Simulated calls v1 | 139 / **118** | 9 / 11 |
+| Simulated calls + babble noise | 374 / **324** | **8** / 12 |
+| Simulated calls v2 | 438 / **413** | **6** / 8 |
+
+- **Use run 7** when a missed fake is the main cost (the banking default).
+- **Use run 8** when lines are noisy and too many genuine customers are being checked, and 1 to 6 more missed fakes per 1,000 is acceptable. It also sends fewer fakes straight to *escalate*.
+- **The gain is not proven beyond training luck.** Run 7 retrained with another random seed also asked about 45 fewer callers per 1,000 on babble. Run 8 was trained once; a second seed would settle it.
+- Running both and combining their scores was measured too. It behaves like run 8 (88 fakes missed on phone channels) at twice the compute, so it is not offered.
+
+Run 8 has its own levels (verify 0.0191, escalate 0.9832), stored in its bundle; never use run 7's levels with it. To serve it, point at its folder: `AUDIODF_ARTIFACTS=artifacts_run8_served` for the CLI and API, or `AUDIODF_MODEL_DIR=../artifacts_run8_served` for Docker Compose. Evidence: `results/run8_vs_run7_operating_point.json`; the rule: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 ## Around the detector
 - **Explanation agent** (`audiodf/explain/`): KernelSHAP over 2 s x 4-band regions, a faithfulness check, plain-language reasons from a template or an optional cloud LLM (Groq, Gemini or OpenRouter; the numbers in the text are checked against the facts). It shows where the score came from, not proof that a voice is fake.
@@ -108,11 +134,14 @@ audiodf/
   explain/ intent/ gating/ SHAP explanation agent; scam intent; channel-quality gating (measured, not adopted)
   serving/ streaming/ monitoring/   FastAPI; Kafka glue; Prometheus metrics
   risk.py  artifacts.py    risk actions; versioned model bundle
-configs/  deploy/ (Dockerfiles, compose, Prometheus, Grafana, k8s, smoke test)  tests/  results/  docs/
+configs/                   default.yaml; one recipe per run (run6 to run9)
+deploy/                    Dockerfiles, compose, Prometheus, Grafana, k8s, smoke test
+tests/  docs/              test suite; EXPERIMENTS.md, AUDIT.md
+results/                   served model's evidence; history/ = the other runs' reports
 ```
 
 ## Model weights
-`artifacts/` is not in git. `artifacts.dvc` is the DVC pointer; a DVC remote has not been set up yet, so for now the weights live on the author's machine only. Treat a missing `artifacts/` as "model not available" and retrain with the recipe above.
+`artifacts/` is not in git. `artifacts.dvc` is the DVC pointer; a DVC remote has not been set up yet, so for now the weights live on the author's machine only. The optional run 8 bundle (`artifacts_run8_served/`) has no pointer in this repository and is also only on that machine. Treat a missing `artifacts/` as "model not available" and retrain with the recipe above.
 
 ## Known limitations
 1. **No validation on live bank calls.** The thresholds come from ASVspoof 2021 phone channels and simulated calls; collect labelled production audio before relying on them. Packet loss, voice-activity gaps and echo in production will differ.

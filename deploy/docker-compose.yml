@@ -35,7 +35,7 @@ services:
       AUDIODF_LLM_API_KEY: ${AUDIODF_LLM_API_KEY:-}
       TORCH_HOME: /cache/torch
       HF_HOME: /cache/hf
-    volumes: ["../artifacts:/models:ro", "torch-cache:/cache/torch", "hf-cache:/cache/hf"]
+    volumes: ["${AUDIODF_MODEL_DIR:-../artifacts}:/models:ro", "torch-cache:/cache/torch", "hf-cache:/cache/hf"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if b'\"ok\"' in urllib.request.urlopen('http://localhost:8000/health').read() else 1)"]
       interval: 15s
@@ -50,7 +50,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       TORCH_HOME: /cache/torch
       HF_HOME: /cache/hf
-    volumes: ["../artifacts:/models:ro", "torch-cache:/cache/torch", "hf-cache:/cache/hf"]
+    volumes: ["${AUDIODF_MODEL_DIR:-../artifacts}:/models:ro", "torch-cache:/cache/torch", "hf-cache:/cache/hf"]
     depends_on: [kafka]
 
   prometheus:

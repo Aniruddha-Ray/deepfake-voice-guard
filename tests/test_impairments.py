@@ -166,7 +166,7 @@ def test_rir_stretch_lengthens_only_the_chosen_corpus_and_leaves_the_random_stre
     assert np.array_equal(other, bank.rir(np.random.default_rng(5), ("sim_rir",)))  # other corpora are never stretched
 
 
-# Run 8's recipe as documented in new_plan.md 7.3r (the same values as configs/run8.yaml, which is not part of the repository).
+# Run 8's recipe as documented in docs/AUDIT.md phase 20 (the same values as configs/run8.yaml).
 RUN8_DATA = {"neural_share": 0.0, "reverb_p": 0.5, "snr_db": [0, 35],
              "noise_mix": {"musan": 0.30, "pointsource": 0.15, "demand": 0.05, "babble": 0.30, "colours": 0.20},
              "rir_corpora": ["sim_rir", "mit_rir"], "rir_stretch_p": 0.5, "rir_stretch": [0.8, 3.0]}
@@ -192,15 +192,13 @@ def test_training_refuses_the_held_out_corpora():
 
 
 def test_run8_yaml_matches_the_documented_recipe_and_differs_from_run7_only_there():
-    """Pins configs/run8.yaml (kept local, not in the repository) to the documented recipe; skipped where it is absent."""
+    """Pins configs/run8.yaml to the documented recipe."""
     from dataclasses import asdict
     from pathlib import Path
 
     from audiodf.config import load_settings
 
     configs = Path(__file__).resolve().parent.parent / "configs"
-    if not (configs / "run8.yaml").exists():
-        pytest.skip("configs/run8.yaml is not in this checkout")
     flat = lambda d, pre="": {pre + k: v for kk, vv in d.items() for k, v in (  # noqa: E731
         flat(vv, pre + kk + ".").items() if isinstance(vv, dict) and kk in ("data", "paths", "wavlm") else [(kk, vv)])}
     a, b = (flat(asdict(load_settings(configs / f"run{n}.yaml"))) for n in (7, 8))

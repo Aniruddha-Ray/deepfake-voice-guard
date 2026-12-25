@@ -1,0 +1,89 @@
+{
+ "what": "Run 7 (default) against run 8 (optional) at their serving levels; WavLM alone, score at 10 s, same clips",
+ "levels": {
+  "run7": {
+   "verify": 0.006032,
+   "escalate": 0.9
+  },
+  "run8": {
+   "verify": 0.01909,
+   "escalate": 0.98321
+  }
+ },
+ "level_rule": "verify: flags 10% of genuine ASVspoof 2021 callers. Run 8 escalate: flags the same share of genuine ASVspoof 2021 callers as run 7 does at 0.90",
+ "caveat": "levels are set on the phone-line set itself (all speakers), so its genuine rates hold by construction",
+ "sets": {
+  "phone": {
+   "run7": {
+    "genuine_calls": 10000,
+    "fake_calls": 19994,
+    "fakes_missed_at_verify_per_1000": 82.9,
+    "genuine_asked_to_verify_per_1000": 100.0,
+    "fakes_escalated_per_1000": 718.8,
+    "genuine_escalated_per_1000": 19.2
+   },
+   "run8": {
+    "genuine_calls": 10000,
+    "fake_calls": 19994,
+    "fakes_missed_at_verify_per_1000": 88.9,
+    "genuine_asked_to_verify_per_1000": 100.1,
+    "fakes_escalated_per_1000": 673.9,
+    "genuine_escalated_per_1000": 19.2
+   }
+  },
+  "v1": {
+   "run7": {
+    "genuine_calls": 4800,
+    "fake_calls": 4800,
+    "fakes_missed_at_verify_per_1000": 9.4,
+    "genuine_asked_to_verify_per_1000": 139.4,
+    "fakes_escalated_per_1000": 565.6,
+    "genuine_escalated_per_1000": 0.0
+   },
+   "run8": {
+    "genuine_calls": 4800,
+    "fake_calls": 4800,
+    "fakes_missed_at_verify_per_1000": 10.8,
+    "genuine_asked_to_verify_per_1000": 117.5,
+    "fakes_escalated_per_1000": 440.0,
+    "genuine_escalated_per_1000": 0.2
+   }
+  },
+  "babble": {
+   "run7": {
+    "genuine_calls": 2400,
+    "fake_calls": 2400,
+    "fakes_missed_at_verify_per_1000": 7.9,
+    "genuine_asked_to_verify_per_1000": 373.8,
+    "fakes_escalated_per_1000": 413.3,
+    "genuine_escalated_per_1000": 0.0
+   },
+   "run8": {
+    "genuine_calls": 2400,
+    "fake_calls": 2400,
+    "fakes_missed_at_verify_per_1000": 12.1,
+    "genuine_asked_to_verify_per_1000": 324.2,
+    "fakes_escalated_per_1000": 291.7,
+    "genuine_escalated_per_1000": 0.0
+   }
+  },
+  "v2": {
+   "run7": {
+    "genuine_calls": 3200,
+    "fake_calls": 3200,
+    "fakes_missed_at_verify_per_1000": 5.9,
+    "genuine_asked_to_verify_per_1000": 437.5,
+    "fakes_escalated_per_1000": 397.2,
+    "genuine_escalated_per_1000": 1.2
+   },
+   "run8": {
+    "genuine_calls": 3200,
+    "fake_calls": 3200,
+    "fakes_missed_at_verify_per_1000": 7.8,
+    "genuine_asked_to_verify_per_1000": 412.5,
+    "fakes_escalated_per_1000": 270.9,
+    "genuine_escalated_per_1000": 0.0
+   }
+  }
+ }
+}
